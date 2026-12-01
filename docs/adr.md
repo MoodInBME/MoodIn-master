@@ -24,6 +24,7 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 | ADR-14 | Data partisipan tidak disimpan di repo; dikelola sesuai protokol KEP ITS       | Diterima           |
 | ADR-15 | Kamera UVC (Logitech C920) sebagai kamera utama                                | Diusulkan          |
 | ADR-16 | Interaksi gestur tangan                                                        | Diusulkan          |
+| ADR-17 | Proses terpisah untuk inferensi, gestur, suara, cuaca, dan UI lewat MQTT 2.1.0 | Diusulkan          |
 
 ## Rincian
 
@@ -126,3 +127,25 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 - **Privasi:** citra dan titik sendi tangan hanya diproses di memori; yang dikirim lewat MQTT hanya jenis peristiwa dan posisi kursor (`moodin/gesture/event`, kontrak IPC 2.0.0).
 - **Implementasi:** modul `interaction/` di Software-Architecture (MediaPipe Hands 0.10.14) dan lapisan kursor di Interface-App. Implementasi ditulis sendiri; dua repositori Apache-2.0 disebut sebagai inspirasi di README modul.
 - **Belum diketahui:** beban CPU di Jetson saat gestur dan pelacak wajah berjalan bersamaan, serta ambang cubit untuk pengguna yang berbeda. Keduanya diukur sebelum usulan diputuskan.
+
+### ADR-17 — Peta proses antarmuka dan topik MQTT (usulan)
+
+- **Tanggal:** 1 Desember 2026. **Status:** diusulkan, menunggu keputusan bimbingan. Diuji di laptop dengan data simulasi; belum di Jetson.
+- **Konteks:** selain inferensi stres dan _mood_, cermin butuh gestur (ADR-16), perintah suara, informasi cuaca, dan antarmuka Flutter (ADR-11). Bila semuanya satu proses, kegagalan satu bagian (mis. jaringan ke layanan cuaca) ikut menghentikan pengukuran.
+- **Keputusan yang diusulkan:** lima proses terpisah di Jetson yang hanya berbicara lewat broker MQTT lokal (ADR-10), dengan kontrak IPC 2.1.0.
+
+| Proses | Repo, modul | Menerbitkan | Mendengarkan |
+| --- | --- | --- | --- |
+| Inferensi | Software-Architecture, `inference.py` | `inference/result`, `signal/quality`, `presence` | `ui/command` |
+| Gestur | Software-Architecture, `layanan.gestur` | `gesture/event`, `presence` | `ui/command` (diam selama fase ukur) |
+| Suara | Software-Architecture, `layanan.suara` | `voice/event`, `presence` | `voice/request` |
+| Cuaca | Software-Architecture, `layanan.cuaca` | `weather/current` (retained), `presence` | - |
+| UI cermin | Interface-App, Flutter Linux | `ui/command`, `voice/request` | semua topik di atas |
+
+- **Bendera:** suara dan cuaca bawaannya mati (`MOODIN_SUARA`, `MOODIN_CUACA`); masing-masing punya mode simulasi tanpa perangkat, kunci, atau jaringan. Gestur punya sumber kamera `sim`, `webcam:N` (laptop), dan `csi:N` (IMX219 lewat `nvarguscamerasrc`).
+- **Kredensial:** hanya dari variabel lingkungan (`MOODIN_MQTT_USER`, `MOODIN_MQTT_PASS`, `GOOGLE_APPLICATION_CREDENTIALS`, `TOMORROW_API_KEY`); tidak ada kunci di repo.
+- **Privasi:** gestur hanya mengirim posisi kursor dan jenis peristiwa; suara hanya mengirim niat, audio dan teks ucapan dibuang di memori; cuaca hanya mengirim lokasi tetap perangkat ke tomorrow.io. Mode suara `google` mengirim audio ke server Google, sehingga perlu dicantumkan di protokol KEP ITS sebelum dipakai bersama partisipan.
+- **Belum diputuskan:**
+  - `moodin/presence` dipakai bersama oleh semua proses dan bersifat retained, sehingga pesan retained terakhir hanya mewakili satu proses. UI belum bisa mengetahui status semua proses sekaligus. Pilihan: subtopik per proses (`moodin/presence/<proses>`) di versi 2.2.0, bersama penyelarasan bagian 3.1.
+  - Letak modul layanan: Software-Architecture (sekarang) atau Hardware-Connections (ADR-12 menempatkan skrip integrasi Jetson di sana).
+  - Beban CPU di Jetson saat gestur, pelacak wajah, dan rPPG berjalan bersamaan; skrip `scripts/uji_kamera_ganda.py` di Software-Architecture (C920 lewat V4L2 dan IMX219 lewat `nvarguscamerasrc`) sudah ada tetapi belum dijalankan.

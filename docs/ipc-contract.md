@@ -2,9 +2,9 @@
 
 > **Sumber kebenaran tunggal.** Berkas ini mendefinisikan seluruh nama topik dan skema payload komunikasi antar-modul MoodIn. Repo lain **hanya mereferensikan** berkas ini, tidak mendefinisikan ulang. Setiap perubahan kontrak: perbarui berkas ini dan naikkan `schema_version`, baru ubah implementasi.
 
-> **Status tahap Pra-TA (22 Nov 2026):** versi 2.0.0 menggantikan 1.0.0 era GEMASTIK. Perubahan utama ada di bagian 6. Bagian 3.1 dan 3.2 masih memakai isi 1.0.0 dan belum selaras dengan implementasi; keduanya diputuskan sebelum milestone M3.
+> **Status tahap Pra-TA (1 Des 2026):** versi 2.1.0 menambah topik suara dan cuaca (ADR-17, usulan) tanpa mengubah topik 2.0.0. Versi 2.0.0 menggantikan 1.0.0 era GEMASTIK. Perubahan utama ada di bagian 6. Bagian 3.1 dan 3.2 masih memakai isi 1.0.0 dan belum selaras dengan implementasi; keduanya diputuskan sebelum milestone M3.
 
-- **Versi kontrak:** `2.0.0`
+- **Versi kontrak:** `2.1.0`
 - **Field wajib di setiap payload:** `schema_version` (string), `session_id` (string), `ts` (epoch milidetik UTC, integer).
 - **Encoding:** JSON UTF-8.
 
@@ -30,6 +30,9 @@ Mengikuti ADR-10 ([adr.md](adr.md)): broker berada di jaringan lokal perangkat, 
 | `moodin/inference/result` | Software | Interface | 1 | Tidak |
 | `moodin/ui/command` | Interface | Software | 1 | Tidak |
 | `moodin/gesture/event` | Software | Interface | 0 untuk `pointer`, 1 untuk `select` dan `back`; `hand_lost` memakai 1 | Tidak |
+| `moodin/voice/request` | Interface | Software (layanan suara) | 1 | Tidak |
+| `moodin/voice/event` | Software (layanan suara) | Interface | 1 | Tidak |
+| `moodin/weather/current` | Software (layanan cuaca) | Interface | 1 | Ya |
 
 Semua topik memakai prefix `moodin/`. Jangan membuat topik di luar daftar ini tanpa memperbarui berkas ini.
 
@@ -176,6 +179,77 @@ Peristiwa gestur tangan untuk kursor dan pemilihan di layar. Landmark tangan **t
 - `select`, `back`, dan `hand_lost` memakai QoS 1.
 - Tidak ada pesan retained.
 
+### 3.6 `moodin/voice/request`
+
+Permintaan antarmuka ke layanan suara: dengarkan satu perintah, atau bacakan teks.
+
+```json
+{
+  "schema_version": "2.1.0",
+  "session_id": "2026-12-01T10-00-00_a1b2",
+  "action": "listen",
+  "text": null,
+  "listen_s": 4.0,
+  "ts": 1796094000000
+}
+```
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `action` | string | `listen` atau `say` |
+| `text` | string \| null | wajib untuk `say`; teks yang dibacakan |
+| `listen_s` | number [0,5..10] | lama rekaman paling lama untuk `listen`; bawaan 4 |
+
+### 3.7 `moodin/voice/event`
+
+Niat hasil perintah suara. **Audio dan teks ucapan tidak dikirim.**
+
+```json
+{
+  "schema_version": "2.1.0",
+  "session_id": "2026-12-01T10-00-00_c3d4",
+  "intent": "lihat_hasil",
+  "score": 1.0,
+  "source": "google",
+  "ts": 1796094004000
+}
+```
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `intent` | string | `mulai_sesi`, `lihat_hasil`, `kembali`, `cuaca`, `latihan_napas`, atau `tidak_dikenal` |
+| `score` | number [0..1] | 1 bila tepat satu niat cocok, 0,5 bila lebih dari satu, 0 untuk `tidak_dikenal` |
+| `source` | string | `google` atau `simulasi`; UI wajib menandai `simulasi` |
+
+### 3.8 `moodin/weather/current`
+
+Cuaca terkini di lokasi perangkat. Retained agar UI yang baru tersambung langsung menampilkan data terakhir.
+
+```json
+{
+  "schema_version": "2.1.0",
+  "session_id": "2026-12-01T10-00-00_e5f6",
+  "temperature_c": 30.5,
+  "humidity_pct": 71,
+  "weather_code": 1101,
+  "condition": "Berawan sebagian",
+  "observed_at": 1796094000000,
+  "source": "tomorrow.io",
+  "stale": false,
+  "ts": 1796094005000
+}
+```
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `temperature_c` | number \| null | suhu udara (°C) |
+| `humidity_pct` | number [0..100] \| null | kelembapan relatif |
+| `weather_code` | integer \| null | kode cuaca tomorrow.io |
+| `condition` | string | label singkat Indonesia dari `weather_code` |
+| `observed_at` | integer | waktu observasi, epoch milidetik UTC |
+| `source` | string | `tomorrow.io` atau `simulasi`; UI wajib menandai `simulasi` |
+| `stale` | boolean | `true` bila permintaan terakhir gagal dan data ini dari cache |
+
 ## 4. Aturan & Konvensi
 
 1. **`session_id`** dibuat oleh modul yang memicu sesi, dipakai konsisten di seluruh pesan sesi tersebut. Format anjuran: `<ISO8601-detik>_<4 hex acak>`. Sampai aturan sesi bagian 3.1 diputuskan, mesin inferensi membuat `session_id` saat mulai berjalan.
@@ -183,7 +257,7 @@ Peristiwa gestur tangan untuk kursor dan pemilihan di layar. Landmark tangan **t
 3. **Kompatibilitas:** perubahan yang menambah field opsional -> naikkan versi *minor*; perubahan yang menghapus/mengubah arti field -> versi *major* dan wajib koordinasi lintas repo.
 4. **Timeout sesi:** bila tak ada `signal/quality` selama > 5 detik, UI menganggap sesi terputus.
 5. Subscriber harus **toleran** terhadap field tak dikenal (abaikan, jangan crash).
-6. Jangan menaruh data biometrik mentah (frame wajah atau tangan, landmark, sinyal PPG mentah) di MQTT. Hanya kirim fitur/hasil teragregasi (sesuai prinsip privasi & UU PDP No. 27/2022).
+6. Jangan menaruh data biometrik mentah (frame wajah atau tangan, landmark, sinyal PPG mentah, audio suara) di MQTT. Hanya kirim fitur/hasil teragregasi (sesuai prinsip privasi & UU PDP No. 27/2022).
 
 ## 5. Contoh Uji Cepat
 
@@ -200,5 +274,6 @@ mosquitto_pub -h localhost -p 1883 -t moodin/inference/result \
 
 | Versi | Tanggal | Perubahan |
 | --- | --- | --- |
+| 2.1.0 | 1 Des 2026 | topik baru `moodin/voice/request`, `moodin/voice/event`, dan `moodin/weather/current` (ADR-17, usulan); audio suara masuk daftar data yang dilarang di MQTT. Topik 2.0.0 tidak berubah |
 | 2.0.0 | 22 Nov 2026 | `confidence` diganti `decision_margin` (margin keputusan, bukan peluang); `arousal` hanya dari jalur wajah; Netral mengikuti pita Tabel 3.3; transport mengikuti ADR-10 (port 1883 tanpa TLS, port 8883 dihapus); topik baru `moodin/gesture/event`; arah `moodin/ui/command` diperbaiki (Interface -> Software); field opsional `physio_used` dan `simulated` di `inference/result`; `ts` ditegaskan sebagai integer milidetik |
 | 1.0.0 | Jul 2026 | Kontrak era GEMASTIK |
