@@ -26,6 +26,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Repo 
 
 ### Ditambahkan
 
+- `docs/uji-pendahuluan.md`: ringkasan uji pendahuluan V1, V2, V3b, V4 pada dataset publik (angka akhir, jumlah sampel, ID run, tanggal) dengan deskripsi metode tingkat tinggi.
 - `docs/adr.md`: ADR-01 s.d. ADR-07 dipindah dari README beserta statusnya pada fase TA, ditambah ADR-08 s.d. ADR-13.
 - `docs/arsip-gemastik/README.md` sebagai indeks arsip.
 - `.gitignore` untuk data pribadi dan kredensial.
