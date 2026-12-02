@@ -25,6 +25,7 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 | ADR-15 | Kamera UVC (Logitech C920) sebagai kamera utama                                | Diusulkan          |
 | ADR-16 | Interaksi gestur tangan                                                        | Diusulkan          |
 | ADR-17 | Proses terpisah untuk inferensi, gestur, suara, cuaca, dan UI lewat MQTT 2.1.0 | Diusulkan          |
+| ADR-18 | Tingkat stres dan peluangnya di `inference/result` (kontrak 2.2.0)              | Diusulkan          |
 
 ## Rincian
 
@@ -149,3 +150,18 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
   - `moodin/presence` dipakai bersama oleh semua proses dan bersifat retained, sehingga pesan retained terakhir hanya mewakili satu proses. UI belum bisa mengetahui status semua proses sekaligus. Pilihan: subtopik per proses (`moodin/presence/<proses>`) di versi 2.2.0, bersama penyelarasan bagian 3.1.
   - Letak modul layanan: Software-Architecture (sekarang) atau Hardware-Connections (ADR-12 menempatkan skrip integrasi Jetson di sana).
   - Beban CPU di Jetson saat gestur, pelacak wajah, dan rPPG berjalan bersamaan; skrip `scripts/uji_kamera_ganda.py` di Software-Architecture (C920 lewat V4L2 dan IMX219 lewat `nvarguscamerasrc`) sudah ada tetapi belum dijalankan.
+
+### ADR-18 — Tingkat stres dan peluangnya di `inference/result` (usulan kontrak 2.2.0)
+
+- **Tanggal:** 3 Desember 2026. **Status:** diusulkan, menunggu keputusan bimbingan (KK-KELAS untuk nama kelas). Hanya dipakai sumber simulasi Interface-App; mesin inferensi belum mengirimnya.
+- **Konteks:** kartu hasil di cermin (Gambar 3.1 naskah Pra-TA) menampilkan suasana hati, tingkat stres, dan tingkat keyakinan. Kontrak 2.1.0 hanya membawa hasil jalur wajah (`mood_id`, `mood_label`, `decision_margin`) serta HR dan RMSSD; tidak ada field tingkat stres. `decision_margin` menurut kontrak bukan peluang dan tidak boleh tampil sebagai persen, sehingga tidak bisa dipakai sebagai angka keyakinan.
+- **Keputusan yang diusulkan:** tiga field opsional di `moodin/inference/result`. Karena hanya menambah field opsional, versi naik _minor_ ke 2.2.0 (aturan 4.3); penerima 2.1.0 mengabaikannya (aturan 4.5).
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `stress_level` | integer 0..2 atau null | tingkat stres ordinal dari jalur HRV; `null` bila jalur stres belum memberi hasil (sinyal tidak layak atau model belum ada) |
+| `stress_label` | string atau null | nama kelas; sementara `Normal`, `Stres Ringan`, `Stres Akut` sampai KK-KELAS diputuskan |
+| `stress_probability` | number [0..1] atau null | peluang kelas stres terpilih dari pengklasifikasi, dikalibrasi pada data validasi; satu-satunya angka yang boleh ditampilkan UI sebagai persen keyakinan |
+
+- **Akibat:** UI menulis "belum tersedia" bila field tidak ada atau `null`, jadi pesan 2.1.0 tetap tampil benar. Mesin inferensi baru mengisi field ini setelah pengklasifikasi stres dilatih dan dikalibrasi; sebelum itu angka keyakinan hanya muncul pada mode simulasi yang bertanda "Data simulasi".
+- **Belum diputuskan:** metode kalibrasi peluang (mis. _temperature scaling_ atau isotonik) dan apakah keyakinan _mood_ juga perlu peluang sendiri; sampai itu, keyakinan di kartu hasil hanya untuk tingkat stres.
