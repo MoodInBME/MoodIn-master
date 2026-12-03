@@ -163,5 +163,14 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 | `stress_label` | string atau null | nama kelas; sementara `Normal`, `Stres Ringan`, `Stres Akut` sampai KK-KELAS diputuskan |
 | `stress_probability` | number [0..1] atau null | peluang kelas stres terpilih dari pengklasifikasi, dikalibrasi pada data validasi; satu-satunya angka yang boleh ditampilkan UI sebagai persen keyakinan |
 
+- **Tambahan 3 Desember 2026, gerbang mutu sesi** (juga opsional di `inference/result`):
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `quality_passed` | boolean atau null | `false` bila data sesi tidak cukup: proporsi frame dengan wajah terlacak di bawah ambang, atau SNR pulsa di bawah ambang. Saat `false`, pengirim wajib mengisi `mood_id` 4, `decision_margin` 0, `physio_used` false, dan tanpa HR; penerima 2.2.0 tidak boleh menampilkan kategori dan menulis "data belum cukup, ulangi" |
+| `face_tracked_ratio` | number [0..1] atau null | proporsi frame fase ukur dengan wajah terlacak |
+| `pulse_snr_db` | number atau null | SNR spektral sinyal pulsa (dB) terhadap HR yang diestimasi dari sinyal itu sendiri |
+
+- **Risiko gerbang mutu:** penerima 2.1.0 mengabaikan `quality_passed` dan akan menampilkan Netral dengan margin 0. Satu-satunya penerima saat ini adalah Interface-App, yang sudah membaca field ini; pilihan lain (mengosongkan `mood_id`) adalah perubahan _major_. Ambang bawaan (wajah 0,8, SNR -3 dB) bersifat sementara dan belum divalidasi.
 - **Akibat:** UI menulis "belum tersedia" bila field tidak ada atau `null`, jadi pesan 2.1.0 tetap tampil benar. Mesin inferensi baru mengisi field ini setelah pengklasifikasi stres dilatih dan dikalibrasi; sebelum itu angka keyakinan hanya muncul pada mode simulasi yang bertanda "Data simulasi".
 - **Belum diputuskan:** metode kalibrasi peluang (mis. _temperature scaling_ atau isotonik) dan apakah keyakinan _mood_ juga perlu peluang sendiri; sampai itu, keyakinan di kartu hasil hanya untuk tingkat stres.
