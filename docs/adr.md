@@ -33,7 +33,7 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 
 - **Konteks (GEMASTIK):** dua model saraf harus berjalan bersamaan secara waktu nyata, dan Raspberry Pi 5 tidak memadai untuk itu.
 - **Keputusan:** NVIDIA Jetson Orin Nano Super 8 GB dengan Ubuntu 24.04 dan JetPack 7.2.
-- **Tahap Pra-TA:** tetap. Pelatihan model dilakukan di GPU Kaggle atau Colab, bukan di Jetson.
+- **Tahap Pra-TA:** tetap. Pelatihan model dilakukan di luar Jetson. Sejak November 2026 jalur utamanya GPU laptop lokal; Kaggle atau Colab hanya cadangan dan tidak dipakai untuk dataset berlisensi terbatas atau data partisipan ([etika-dan-data.md](etika-dan-data.md)).
 
 ### ADR-02 — 68 _landmark_ wajah
 

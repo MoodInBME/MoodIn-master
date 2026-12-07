@@ -1,44 +1,51 @@
 # Roadmap MoodIn: dari Pra-TA ke Tugas Akhir
 
-Status per 29 Oktober 2026. Kode milestone yang sama dipakai di semua repo. Milestone dimulai pada tahap Proposal Tugas Akhir (Pra-TA) dan berlanjut ke pelaksanaan Tugas Akhir. Rincian metode dan target ada di dokumen proposal (belum dipublikasikan).
+Status per 7 Desember 2026. Kode milestone yang sama dipakai di semua repo. Milestone dimulai pada tahap Proposal Tugas Akhir (Pra-TA) dan berlanjut ke pelaksanaan Tugas Akhir. Rincian metode dan target ada di dokumen proposal (belum dipublikasikan). Angka hasil uji pendahuluan ada di [uji-pendahuluan.md](uji-pendahuluan.md); halaman ini hanya mencatat kemajuan.
 
 Legenda: [x] selesai · [~] berjalan · [ ] belum mulai
 
-## M0 — Arsip GEMASTIK dan tata kelola repo (berjalan)
+## M0 — Arsip GEMASTIK dan tata kelola repo (selesai)
 
 - [x] Tag `gemastik-xix-2026` di 5 repo era GEMASTIK
 - [x] Branch default diseragamkan menjadi `main`; ruleset branch dan tag aktif
-- [x] Repo Interface-App dibuat untuk antarmuka Flutter
-- [x] Dokumentasi semua repo diselaraskan dengan rancangan proposal (Fase B)
-- [x] Interface-Display diarsipkan (_read-only_)
-- [x] Tampilan README dan istilah Pra-TA diseragamkan (Fase B2)
+- [x] Repo Interface-App dibuat untuk antarmuka Flutter; Interface-Display diarsipkan
+- [x] Dokumentasi, tampilan README, dan istilah Pra-TA diseragamkan
 - [x] Aturan data partisipan dan halaman etika penelitian (ADR-14)
-- [~] Label, milestone, dan _issue_ awal di setiap repo (Fase C)
-- [ ] Kontrak pesan antar-repo v2, setelah bimbingan
+- [x] Label, milestone, dan _issue_ awal di setiap repo
+- [x] Kontrak pesan antar-repo 2.0.0, lalu 2.1.0 (gestur, suara, cuaca); usulan 2.2.0 diajukan (ADR-18)
+- [x] Workflow uji pytest GitHub Actions ditambahkan di Software-Architecture (hasil run belum diperiksa dari sesi)
 
-## M1 — Jalur fisiologis pada dataset sekunder (berikutnya)
+## M1 — Jalur fisiologis pada dataset sekunder (berjalan)
 
-- [ ] Pemuat data untuk dataset sekunder
-- [ ] Estimasi sinyal denyut dari video, beserta metode pembanding
-- [ ] Turunan denyut dan HRV dari sinyal hasil estimasi
-- [ ] Klasifikasi tingkat stres dan evaluasinya
+- [x] Pemuat data UBFC-rPPG dan UBFC-Phys
+- [x] Estimasi denyut dengan metode pembanding (CHROM) pada dataset publik
+- [x] Turunan denyut dan fitur HRV per jendela, beserta penyaring artefak
+- [ ] Pelatihan model estimasi denyut berbasis _deep learning_
+- [ ] Klasifikasi tingkat stres dan evaluasinya (menunggu keputusan jendela dan fitur HRV)
 
-## M2 — Perangkat keras dan pengujian di Jetson
+## M2 — Perangkat keras dan pengujian di Jetson (berjalan)
 
-- [ ] Keputusan bimbingan: kamera, layar pengganti, susunan cermin, dan pencahayaan
-- [ ] Integrasi kamera dan uji latensi per tahap di Jetson
-- [ ] Skrip integrasi dan _deployment_ ditata di Hardware-Connections
+- [x] Jetson Orin Nano Super dengan layar potret 31,5 inci dan tiga kamera terbaca
+- [x] Model diekspor ke ONNX dan engine TensorRT presisi penuh dibangun di Jetson
+- [~] Uji latensi per tahap dan inferensi wajah nyata di Jetson
+- [ ] Keputusan bimbingan: peran tiap kamera, susunan cermin, dan pencahayaan
+- [ ] Dudukan kamera dan Jetson di rangka akrilik
 
-## M3 — Antarmuka Flutter
+## M3 — Antarmuka Flutter (berjalan)
 
-- [ ] Uji kelayakan Flutter di Jetson: _build_, layar penuh, orientasi layar, beban CPU dan RAM
-- [ ] Kerangka aplikasi cermin dan aplikasi pendamping Android
-- [ ] Klien kontrak pesan v2
+- [x] Tampilan cermin: beranda, ukur, hasil, latihan napas, cuaca, status mikrofon, lencana simulasi
+- [x] _Build_ Linux arm64 dan tampilan potret di Jetson
+- [x] Layanan gestur, suara, dan cuaca lewat MQTT lokal
+- [ ] Satu sesi lengkap dengan hasil dari model nyata di Jetson
+- [ ] Aplikasi pendamping Android
 
-## M4 — Jalur wajah (setelah keputusan bimbingan)
+## M4 — Jalur wajah (berjalan)
 
-- [ ] Pemilihan pustaka _landmark_ wajah
-- [ ] Model jalur wajah dan evaluasinya
+- [x] Pemilihan detektor dan _landmark_ wajah diuji pada citra publik
+- [x] Model valensi-_arousal_ diuji pada dataset publik dengan validasi silang per aktor
+- [~] Ablasi jumlah unit model diulang dengan beberapa seed
+- [~] Kepala intensitas AU diuji pada dataset AU publik
+- [ ] Penetapan susunan model akhir (keputusan bimbingan)
 
 ## M5 — Integrasi dan uji sistem
 
@@ -56,8 +63,9 @@ Legenda: [x] selesai · [~] berjalan · [ ] belum mulai
 | Risiko                                            | Mitigasi                                                                                    |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Keputusan bimbingan mengubah rancangan            | Pekerjaan yang bergantung pada keputusan itu ditunda; keputusan dicatat di [adr.md](adr.md) |
-| Kinerja waktu nyata di Jetson tidak tercapai      | Uji latensi per tahap sejak M2, sebelum integrasi                                           |
-| Flutter belum teruji di Jetson dengan JetPack 7.2 | Uji kelayakan lebih dulu di M3, sebelum semua layar dipindahkan                             |
+| Hasil pelatihan berbeda antar-run di GPU          | Perbandingan antarkonfigurasi diulang minimal 3 seed sebelum dipakai                        |
+| Memori Jetson 8 GB tidak cukup untuk semua proses | Inferensi dijalankan bertahap; pemakaian memori diukur per layanan                          |
+| Model hanya dilatih dan diuji pada satu dataset   | Uji lintas dataset direncanakan, termasuk data primer setelah persetujuan etik              |
 | Akses dataset tertunda                            | Mulai dari dataset yang sudah tersedia                                                      |
 | Klaim berlebihan                                  | MoodIn ditegaskan sebagai prototipe riset, bukan alat diagnosis medis                       |
 | Persetujuan etik terbit terlambat                 | Protokol disiapkan sedini mungkin; data primer tidak diambil sebelum persetujuan terbit     |

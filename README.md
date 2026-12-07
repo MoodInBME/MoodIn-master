@@ -73,7 +73,7 @@ Format setiap pesan MQTT ditetapkan di MoodIn-master sebagai kontrak antar-repo,
   <tr>
     <td align="center"><img src=".github/readme/ikon/repo-software.png" width="36" alt=""></td>
     <td><a href="https://github.com/MoodInBME/Software-Architecture"><b>Software-Architecture</b></a><br>Pemrosesan sinyal dan model: jalur fisiologis untuk tingkat stres dan jalur wajah untuk kategori <i>mood</i>.</td>
-    <td>Aktif (M1)</td>
+    <td>Aktif (M1, M4)</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/readme/ikon/repo-hardware.png" width="36" alt=""></td>
@@ -83,7 +83,7 @@ Format setiap pesan MQTT ditetapkan di MoodIn-master sebagai kontrak antar-repo,
   <tr>
     <td align="center"><img src=".github/readme/ikon/repo-app.png" width="36" alt=""></td>
     <td><a href="https://github.com/MoodInBME/Interface-App"><b>Interface-App</b></a><br>Aplikasi Flutter: tampilan di balik cermin dan aplikasi pendamping Android.</td>
-    <td>Persiapan (M3)</td>
+    <td>Aktif (M3)</td>
   </tr>
   <tr>
     <td align="center"><img src=".github/readme/ikon/repo-display.png" width="36" alt=""></td>
@@ -97,7 +97,7 @@ Format setiap pesan MQTT ditetapkan di MoodIn-master sebagai kontrak antar-repo,
   </tr>
 </table>
 
-Antar-repositori tidak saling `import`. Modul berkomunikasi lewat MQTT di jaringan lokal sesuai kontrak pesan di [docs/ipc-contract.md](docs/ipc-contract.md). Kontrak itu masih versi era GEMASTIK; kontrak pesan v2 disusun setelah bimbingan.
+Antar-repositori tidak saling `import`. Modul berkomunikasi lewat MQTT di jaringan lokal sesuai kontrak pesan di [docs/ipc-contract.md](docs/ipc-contract.md) versi 2.1.0. Usulan 2.2.0 (tingkat stres dan gerbang mutu) dicatat di ADR-18 dan belum berlaku.
 
 ## Prinsip lintas repo
 
@@ -146,11 +146,11 @@ Kode milestone yang sama dipakai di semua repositori. Milestone mencakup tahap P
 
 | Kode | Cakupan                                                 | Status                                                                                             |
 | ---- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| M0   | Arsip GEMASTIK, tata kelola, dan dokumentasi repositori | ![Berjalan](https://img.shields.io/badge/-berjalan-48C2FF?style=flat-square)                       |
-| M1   | Jalur fisiologis pada dataset sekunder                  | ![Berikutnya](https://img.shields.io/badge/-berikutnya-7A5AF8?style=flat-square)                   |
-| M2   | Perangkat keras dan pengujian di Jetson                 | ![Menunggu bimbingan](https://img.shields.io/badge/-menunggu%20bimbingan-F29A0B?style=flat-square) |
-| M3   | Antarmuka Flutter                                       | ![Belum mulai](https://img.shields.io/badge/-belum%20mulai-6B7A8C?style=flat-square)               |
-| M4   | Jalur wajah                                             | ![Menunggu bimbingan](https://img.shields.io/badge/-menunggu%20bimbingan-F29A0B?style=flat-square) |
+| M0   | Arsip GEMASTIK, tata kelola, dan dokumentasi repositori | ![Selesai](https://img.shields.io/badge/-selesai-2E9E5B?style=flat-square)                         |
+| M1   | Jalur fisiologis pada dataset sekunder                  | ![Berjalan](https://img.shields.io/badge/-berjalan-48C2FF?style=flat-square)                       |
+| M2   | Perangkat keras dan pengujian di Jetson                 | ![Berjalan](https://img.shields.io/badge/-berjalan-48C2FF?style=flat-square)                       |
+| M3   | Antarmuka Flutter                                       | ![Berjalan](https://img.shields.io/badge/-berjalan-48C2FF?style=flat-square)                       |
+| M4   | Jalur wajah                                             | ![Berjalan](https://img.shields.io/badge/-berjalan-48C2FF?style=flat-square)                       |
 | M5   | Integrasi dan uji sistem                                | ![Belum mulai](https://img.shields.io/badge/-belum%20mulai-6B7A8C?style=flat-square)               |
 
 Pengambilan data primer, bagian dari M5, baru dimulai setelah persetujuan etik dari KEP ITS terbit. Rincian setiap milestone dan risiko yang dipantau ada di [docs/roadmap.md](docs/roadmap.md).

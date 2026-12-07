@@ -8,6 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/). Repo 
 
 ### Diubah
 
+- `docs/roadmap.md` diperbarui ke status 7 Desember 2026 (M0 selesai; M1 sampai M4 berjalan) tanpa angka hasil; `docs/uji-pendahuluan.md` ditambah V2 ablasi 3 seed, V6, dan V7 DISFA; `README.md` status milestone dan kontrak 2.1.0. `docs/adr.md` ADR-01: pelatihan di GPU laptop lokal, Kaggle dan Colab hanya cadangan. **[lintas repo]** Software-Architecture `scripts/validasi/`.
 - `docs/adr.md`: ADR-18 ditambah field gerbang mutu `quality_passed`, `face_tracked_ratio`, `pulse_snr_db` (masih Diusulkan). **[lintas repo]** Software-Architecture `layanan/inferensi.py`; Interface-App kartu "Data belum cukup, ulangi".
 - `docs/adr.md`: ADR-18 usulan kontrak 2.2.0, field opsional `stress_level`, `stress_label`, dan `stress_probability` di `inference/result` (status Diusulkan). **[lintas repo]** Interface-App memakainya hanya pada mode simulasi.
 - `docs/adr.md`: ADR-17 peta proses inferensi, gestur, suara, cuaca, dan UI beserta topik MQTT (status Diusulkan).
