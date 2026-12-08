@@ -62,7 +62,7 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 
 ### ADR-07 — Validasi _subject-independent_
 
-- **Keputusan:** data dari subjek yang sama tidak boleh muncul di data latih dan data uji sekaligus, agar model tidak sekadar mengenali orangnya.
+- **Keputusan:** data dari subjek yang sama tidak boleh muncul di data training dan data test sekaligus, agar model tidak sekadar mengenali orangnya.
 - **Tahap Pra-TA:** tetap.
 
 ### ADR-08 — Arsip GEMASTIK lewat tag
@@ -114,7 +114,7 @@ ADR-01 s.d. ADR-07 dibuat pada era GEMASTIK dan sebelumnya ada di README repo in
 - **Tanggal:** 20 November 2026. **Status:** diusulkan, menunggu keputusan bimbingan.
 - **Asal:** usulan Calon Dosen Pembimbing 1 untuk mengganti Raspberry Pi HQ Camera (IMX477) dengan Logitech C920.
 - **Alasan:**
-  - C920 adalah kamera yang dipakai untuk merekam dataset publik UBFC-rPPG, sehingga setelan akuisisi di cermin dapat disamakan dengan data latih.
+  - C920 adalah kamera yang dipakai untuk merekam dataset publik UBFC-rPPG, sehingga setelan akuisisi di cermin dapat disamakan dengan data training.
   - Pada 640 × 480 piksel, C920 dapat mengirim video tanpa kompresi (YUYV) lewat USB.
   - Dukungan driver IMX477 bergantung pada versi JetPack yang terpasang dan sudah beberapa kali menjadi kendala; kamera UVC memakai driver standar Linux.
 - **Syarat:** eksposur, _white balance_, dan fokus dikunci manual, dan frekuensi jala-jala diatur 50 Hz sebelum akuisisi.

@@ -19,9 +19,9 @@ Legenda: [x] selesai · [~] berjalan · [ ] belum mulai
 
 - [x] Pemuat data UBFC-rPPG dan UBFC-Phys
 - [x] Estimasi denyut dengan metode pembanding (CHROM) pada dataset publik
-- [x] Turunan denyut dan fitur HRV per jendela, beserta penyaring artefak
+- [x] Turunan denyut dan fitur HRV per window, beserta penyaring artefak
 - [ ] Pelatihan model estimasi denyut berbasis _deep learning_
-- [ ] Klasifikasi tingkat stres dan evaluasinya (menunggu keputusan jendela dan fitur HRV)
+- [ ] Klasifikasi tingkat stres dan evaluasinya (menunggu keputusan window dan fitur HRV)
 
 ## M2 — Perangkat keras dan pengujian di Jetson (berjalan)
 
